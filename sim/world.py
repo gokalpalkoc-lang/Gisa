@@ -132,7 +132,7 @@ class World:
 
         full = self.cfg.speed_at_full_surge * self.speed_scale
         self.speed += (c.surge * full - self.speed) * dt / 2.0
-        self.yaw_rate += (c.yaw * 40 - self.yaw_rate) * dt / 0.5
+        self.yaw_rate += (c.yaw * 31 - self.yaw_rate) * dt / 0.5
         self.heading = (self.heading + self.yaw_rate * dt) % 360
         h = math.radians(self.heading)
         if not (self.fault("snagged") and self.depth > 0.3):
@@ -141,9 +141,10 @@ class World:
                 self.pos.e + (self.speed * math.sin(h) + self.current.e) * dt,
             )
 
-        # Terminal-velocity model: positive is down.
-        rise = 0.05 + (0.45 if self.weight_released else 0.0) - (0.45 if self.fault("sink") else 0.0)
-        self.v_depth += (heave * 0.35 - rise - self.v_depth) * dt / 1.0
+        # Terminal-velocity model, positive is down: 0.246 m/s diving, 0.308 m/s rising (KTR table 13).
+        # The drop weight is our addition; the KTR design does not have one.
+        rise = 0.031 + (0.45 if self.weight_released else 0.0) - (0.45 if self.fault("sink") else 0.0)
+        self.v_depth += (heave * 0.277 - rise - self.v_depth) * dt / 1.0
         self.depth = max(0.0, self.depth + self.v_depth * dt)
         if self.depth == 0.0:
             self.v_depth = max(0.0, self.v_depth)
@@ -151,7 +152,7 @@ class World:
             self.depth, self.v_depth, self.hit_bottom = self.bottom(), 0.0, True
         self.max_depth = max(self.max_depth, self.depth)
 
-        load = 8 + 70 * abs(c.surge) + 25 * abs(heave) + 15 * c.lights
+        load = 130 + 500 * abs(c.surge) ** 3 + 200 * abs(heave) ** 3 + 20 * c.lights  # motor ratings from KTR figure 16
         self.battery_pct = max(0.0, self.battery_pct - load * dt / 3600 / self.cfg.battery_wh * 100)
         if c.recording:
             self.storage_mb -= 1.5 * dt

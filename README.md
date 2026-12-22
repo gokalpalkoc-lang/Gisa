@@ -43,4 +43,5 @@ Keep `data/pairing.key` private: anyone who has it can command the sub.
 ## Limits to know
 
 - The sub travels in straight lines on the surface and does not know where land or boats are. Check the route in the app.
-- All speeds, limits and power figures in `sub/gisa/config.py` are guesses until the pool tests.
+- Speeds, battery size and power in `sub/gisa/config.py` come from simulations in the design report; the other settings are guesses. Pool tests must confirm both.
+- `docs/hardware-audit.md` lists the vehicle hardware and the design problems to fix before any water test.

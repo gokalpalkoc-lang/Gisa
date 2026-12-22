@@ -48,7 +48,6 @@ def test_clean_survey_completes_at_home():
         ("depth_loss", "Depth sensor", False, True),
         ("depth_frozen", "Depth sensor", False, True),
         ("snagged", "progress", False, True),
-        ("heave_failure", "planned depth", False, True),
         ("storage_full", "Storage", False, True),
         ("gps_loss", "GPS", False, False),
         ("compass_loss", "Compass", False, False),
@@ -68,6 +67,50 @@ def test_pi_crash_is_rescued_by_the_microcontroller_alone():
     world = World(faults={"pi_crash": 130})
     run(world)
     assert world.mcu_fault == "heartbeat lost" and world.weight_released and on_surface(world)
+
+
+def test_dead_vertical_thruster_needs_the_weight_to_surface():
+    world = World(faults={"heave_failure": 130})  # natural buoyancy alone is too slow
+    ex, _ = run(world)
+    assert ex.outcome == "aborted" and world.weight_released
+    assert on_surface(world) and dist(world.pos, HOME) < 10
+
+
+def test_does_not_wait_underwater_for_gps_with_a_frozen_depth_sensor():
+    world = World()
+
+    def flood(w, ex, c):
+        if ex.state is State.RECOVERY:
+            w.faults |= {"depth_frozen": 0, "sink": 0}
+
+    ex, log = fly(world, mission_json(world.home), on_step=flood, settle_s=600)
+    assert ex.state is State.RECOVERY and on_surface(world) and world.mcu_fault is None
+    assert world.max_depth > 5 and any(event == "weight" for _, event, _ in log)
+
+
+def test_never_sets_off_again_after_arriving():
+    world, moved = World(), []
+
+    def flood(w, ex, c):
+        if ex.state is State.RECOVERY:
+            w.faults["sink"] = 0
+            moved.append(False)
+        elif moved:
+            moved.append(True)
+
+    fly(world, mission_json(world.home), on_step=flood, settle_s=400)
+    assert world.weight_released and on_surface(world) and not any(moved)
+
+
+def test_weight_stays_on_after_the_sub_is_lifted_out():
+    world = World()
+
+    def lift(w, ex, c):
+        if ex.state is State.RECOVERY:
+            w.faults |= {"gps_loss": 0, "altimeter_loss": 0}
+
+    fly(world, mission_json(world.home), on_step=lift, settle_s=400)
+    assert not world.weight_released
 
 
 def test_sinking_releases_the_weight_quickly():
@@ -120,7 +163,7 @@ def test_current_too_strong_to_return_gives_up_and_signals():
     assert ex.outcome == "aborted" and ex.state is State.RECOVERY and on_surface(world)
 
 
-@pytest.mark.parametrize("seed", range(150))
+@pytest.mark.parametrize("seed", range(400))
 def test_random_missions_always_end_on_the_surface(seed):
     r = random.Random(seed)
     faults = {f: r.uniform(35, 600) for f in r.sample(sorted(FAULTS), r.choice([0, 0, 1, 1, 2, 3]))}
@@ -136,18 +179,20 @@ def test_random_missions_always_end_on_the_surface(seed):
         faults=faults,
     )
     corners = ((n, e), (n + r.uniform(10, 50), e), (n + r.uniform(10, 50), e + r.uniform(8, 25)), (n, e + 15))
-    submerged_loose = []
+    submerged_loose, arrived = [], []
 
     def watch(w, ex, c):
+        if ex.state is State.RECOVERY and not arrived:
+            arrived.append(w.pos)  # it drifts with the current afterwards
         if w.depth > 0.5 and c.advertise and w.t - ex._entered > 5 and not w.fault("depth_frozen"):
             submerged_loose.append((w.t, ex.state))
 
-    ex, log = fly(world, mission_json(world.home, corners, depth_m=r.uniform(1, 7)), on_step=watch)
+    ex, log = fly(world, mission_json(world.home, corners, depth_m=r.uniform(1, 7)), on_step=watch, settle_s=400)
     detail = (faults, ex.outcome, ex.reason, ex.state, world.pos)
     assert on_surface(world), detail
     assert not submerged_loose, submerged_loose[:3]
     if "pi_crash" not in faults:
         assert ex.state is State.RECOVERY or "gps_loss" in faults or "compass_loss" in faults, detail
     if not faults:
-        assert ex.outcome == "completed" and dist(world.pos, HOME) < 20, detail
+        assert ex.outcome == "completed" and dist(arrived[0], HOME) < 20, detail
         assert not world.weight_released, detail

@@ -1,6 +1,7 @@
 """Vehicle limits and tuning.
 
-Every number here is a starting guess until pool tests (Phase 5) replace it.
+Speeds, battery size and power come from the 2026 design report (KTR), which are simulation
+results. The rest are guesses. Pool tests (Phase 5) must replace both.
 """
 from dataclasses import dataclass
 
@@ -21,9 +22,9 @@ class VehicleConfig:
     max_dives: int = 100
 
     # Motion
-    speed_at_full_surge: float = 0.6  # m/s, used for dead reckoning
-    cruise_surge: float = 0.7
-    vertical_speed: float = 0.15  # m/s, used for estimates and timeouts
+    speed_at_full_surge: float = 1.46  # KTR table 13; m/s, used for dead reckoning
+    cruise_surge: float = 0.34  # about 0.5 m/s, the KTR survey speed
+    vertical_speed: float = 0.24  # m/s, KTR table 13; used for estimates and timeouts
     max_submerged_run_m: float = 40.0  # distance between GPS fixes
     waypoint_radius_m: float = 1.5
     surface_radius_m: float = 2.5
@@ -45,8 +46,8 @@ class VehicleConfig:
     max_fix_surprise_m: float = 15.0
 
     # Energy
-    battery_wh: float = 150.0
-    cruise_power_w: float = 60.0
+    battery_wh: float = 253.0  # KTR table 10
+    cruise_power_w: float = 177.0  # KTR: 195 Wh in 66 minutes
     return_reserve_pct: float = 25.0
     critical_battery_pct: float = 10.0  # enforced by the microcontroller
 

@@ -59,6 +59,7 @@ class Executive:
         self._surfaced_at: Optional[float] = None
         self._ascent: Optional[tuple[float, float]] = None  # start time, allowed seconds
         self._release = False
+        self._gps_seen = 0.0
         self._go_home = True
         self._ceiling: Optional[float] = None  # shallower depth after a near-bottom climb
         self._bottom_hits = 0
@@ -227,6 +228,18 @@ class Executive:
         # A fix proves we are at the surface even if the depth sensor is wrong.
         return f.gps is not None or (f.depth_m is not None and f.depth_m <= self.cfg.surface_depth_m)
 
+    def _check_really_surfaced(self, f: SensorFrame) -> None:
+        """No GPS for a long time may mean the depth sensor is wrong and we are underwater.
+
+        A sonar reading is required so the weight never drops after the sub is lifted out.
+        """
+        if f.gps is not None:
+            self._gps_seen = f.t
+        waited = f.t - max(self._entered, self._gps_seen)
+        if waited > self.cfg.gps_timeout_s and f.altitude_m is not None and not self._release:
+            self._release = True
+            self._log("weight", {"reason": "No GPS, may still be underwater"})
+
     def _ascend(self, f: SensorFrame) -> Command:
         """Drive up; if that takes too long, release the weight."""
         if self._ascent is None:
@@ -236,7 +249,7 @@ class Executive:
         if f.t - started > allowed and not self._release:
             self._release = True
             self._log("weight", {"reason": "Ascent took too long"})
-            if self.state is not State.ABORT:
+            if self.state not in (State.ABORT, State.RECOVERY):  # never set off again after arriving
                 self._abort("Could not surface with motors", go_home=True)
         return Command(heave=-1.0, release_weight=self._release)
 
@@ -422,6 +435,7 @@ class Executive:
             self._go_home, self.reason = False, f"{self.reason}; {disabled}"
         if not self._surfaced(f):
             return self._ascend(f)
+        self._check_really_surfaced(f)
         hold = Command(strobe=True, advertise=True, release_weight=self._release)
         if not self._go_home:
             self._enter(State.RECOVERY)
@@ -436,6 +450,7 @@ class Executive:
     def _step_recovery(self, f: SensorFrame) -> Command:
         if not self._surfaced(f):
             return self._ascend(f)
+        self._check_really_surfaced(f)
         return Command(strobe=True, advertise=True, release_weight=self._release)
 
     def position(self):
