@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Gisa mission",
+  "description": "Sent from the app to the sub. Vehicle limits (depth, battery, range) are checked on the sub as well.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "mission_id", "area", "home", "depth_m", "leg_spacing_m", "max_duration_s", "camera"],
+  "properties": {
+    "version": {"const": 1},
+    "mission_id": {"type": "string", "pattern": "^[A-Za-z0-9-]{8,64}$"},
+    "area": {"type": "array", "minItems": 3, "maxItems": 20, "items": {"$ref": "#/$defs/point"}},
+    "home": {"$ref": "#/$defs/point"},
+    "depth_m": {"type": "number", "exclusiveMinimum": 0},
+    "leg_spacing_m": {"type": "number", "exclusiveMinimum": 0},
+    "max_duration_s": {"type": "integer", "minimum": 60},
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resolution", "fps", "lights"],
+      "properties": {
+        "resolution": {"enum": ["720p", "1080p"]},
+        "fps": {"type": "integer", "minimum": 5, "maximum": 30},
+        "lights": {"type": "boolean"}
+      }
+    }
+  },
+  "$defs": {
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lat", "lon"],
+      "properties": {
+        "lat": {"type": "number", "minimum": -85, "maximum": 85},
+        "lon": {"type": "number", "minimum": -180, "maximum": 180}
+      }
+    }
+  }
+}

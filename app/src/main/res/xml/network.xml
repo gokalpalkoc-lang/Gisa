@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plain HTTP only to the sub's own encrypted hotspot, and to the computer hosting the emulator. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain>10.42.0.1</domain>
+        <domain>10.0.2.2</domain>
+    </domain-config>
+</network-security-config>

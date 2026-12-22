@@ -1,0 +1,63 @@
+{
+  "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "derived": {
+    "wifi": "13cc0d233c6a736fef96357bca2baf62",
+    "http": "1cfe9820f6179a3ad15f4f7d9cbb6875"
+  },
+  "valid": [
+    {
+      "direction": "app",
+      "text": "{\"session\":\"00112233445566778899aabbccddeeff\",\"seq\":3,\"type\":\"status\",\"body\":\"{}\",\"mac\":\"43d73b1b2395973eb7f1e2a1dc4620ed56b5fc9d9eac1e1d7bdd38245bc4fe40\"}"
+    },
+    {
+      "direction": "sub",
+      "text": "{\"session\":\"00112233445566778899aabbccddeeff\",\"seq\":4,\"type\":\"error\",\"body\":\"{\\\"message\\\": \\\"G\\u00f6l \\u00e7ok derin\\\"}\",\"mac\":\"1b617d65a27d4ab14399e07a60e140b38e4ceeb3ef039e2bdbbed40d97aab65a\"}"
+    }
+  ],
+  "invalid": [
+    {
+      "why": "wrong direction",
+      "direction": "sub",
+      "text": "{\"session\":\"00112233445566778899aabbccddeeff\",\"seq\":3,\"type\":\"status\",\"body\":\"{}\",\"mac\":\"43d73b1b2395973eb7f1e2a1dc4620ed56b5fc9d9eac1e1d7bdd38245bc4fe40\"}"
+    },
+    {
+      "why": "changed seq",
+      "direction": "app",
+      "text": "{\"session\":\"00112233445566778899aabbccddeeff\",\"seq\":4,\"type\":\"status\",\"body\":\"{}\",\"mac\":\"43d73b1b2395973eb7f1e2a1dc4620ed56b5fc9d9eac1e1d7bdd38245bc4fe40\"}"
+    },
+    {
+      "why": "changed type",
+      "direction": "app",
+      "text": "{\"session\":\"00112233445566778899aabbccddeeff\",\"seq\":3,\"type\":\"launch\",\"body\":\"{}\",\"mac\":\"43d73b1b2395973eb7f1e2a1dc4620ed56b5fc9d9eac1e1d7bdd38245bc4fe40\"}"
+    },
+    {
+      "why": "wrong key",
+      "direction": "app",
+      "text": "{\"session\":\"00112233445566778899aabbccddeeff\",\"seq\":3,\"type\":\"status\",\"body\":\"{}\",\"mac\":\"0f388e7f32505f9e8fa72ba2a46e7598d8a8cd9f0352492c47c4040f55a36ba4\"}"
+    },
+    {
+      "why": "missing field",
+      "direction": "app",
+      "text": "{\"session\":\"00112233445566778899aabbccddeeff\",\"seq\":3,\"body\":\"{}\",\"mac\":\"43d73b1b2395973eb7f1e2a1dc4620ed56b5fc9d9eac1e1d7bdd38245bc4fe40\"}"
+    },
+    {
+      "why": "text seq",
+      "direction": "app",
+      "text": "{\"session\":\"00112233445566778899aabbccddeeff\",\"seq\":\"3\",\"type\":\"status\",\"body\":\"{}\",\"mac\":\"43d73b1b2395973eb7f1e2a1dc4620ed56b5fc9d9eac1e1d7bdd38245bc4fe40\"}"
+    },
+    {
+      "why": "not json",
+      "direction": "app",
+      "text": "{\"session\":\"00112233445566778899aabbccddeeff\",\"seq\":3,\"type\":\"status\",\"body\":\"{}\",\"mac\":\"43d73b1b2395973eb7f1e2a1dc4620ed56b5fc9d9eac1e1d7bdd38245bc4f"
+    }
+  ],
+  "chunks": {
+    "size": 180,
+    "message": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fa000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8",
+    "packets": [
+      "0100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1",
+      "0001b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fa000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768",
+      "0202696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+[project]
+name = "gisa"
+version = "0.1.0"
+description = "Onboard software for the Gisa autonomous submarine"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-xdist"]
+ble = ["bless"]
+qr = ["segno"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["gisa*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", ".."]
